@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Diablo II ROTW — Runewords Chronicle</title>
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --panel: #0f1113;
+      --muted: #9aa0a6;
+      --accent: #c59a2d;
+      --accent-2: #7fb6ff;
+      --danger: #d9534f
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      font-family: Inter, Segoe UI, Roboto, system-ui, -apple-system, Arial;
+      background: linear-gradient(180deg, #060607 0%, #0b0b0d 100%);
+      color: #e6eef6
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .wrap {
+      width: 100%;
+      height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-sizing: border-box;
+    }
+
+    header,
+    .footer {
+      width: 100%;
+    }
+
+    .content {
+      display: flex;
+      align-items: stretch;
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .content aside.panel {
+      flex: 0 0 320px;
+      min-width: 280px;
+      align-self: stretch;
+    }
+
+    .content main.panel {
+      flex: 1 1 0;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      letter-spacing: 0.6px
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      padding: 14px;
+      border-radius: 8px
+    }
+
+    .filters {
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 6px
+    }
+
+    select,
+    input[type=range],
+    input[type=search] {
+      width: 100%;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+      color: #e6eef6;
+    }
+
+    select option {
+      color: #e6eef6;
+      background: #0f1113;
+    }
+
+    .runes-list {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .runeword {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.01), transparent);
+      border: 1px solid rgba(255, 255, 255, 0.02)
+    }
+
+    .rw-left {
+      min-width: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      font-size: 0.85rem;
+    }
+
+    .rw-left input[type=checkbox] {
+      transform: scale(1.1);
+      accent-color: var(--accent);
+    }
+
+    .rw-main {
+      flex: 1
+    }
+
+    .rw-name {
+      font-weight: 700
+    }
+
+    .rw-meta {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 4px
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-right: 6px
+    }
+
+    .runes-inline {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px
+    }
+
+    .rune-pill {
+      background: #121316;
+      padding: 4px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.02);
+      font-weight: 600;
+      color: var(--accent);
+      font-size: 0.82rem;
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .progress {
+      height: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 999px;
+      overflow: hidden
+    }
+
+    .progress>i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      width: 0%
+    }
+
+    .small {
+      font-size: 0.85rem;
+      color: var(--muted)
+    }
+
+    .muted {
+      color: var(--muted)
+    }
+
+    .checkbox {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .runeword .complete {
+      margin-left: 8px
+    }
+
+    .filters .runes-filter {
+      max-height: 120px;
+      overflow: auto;
+      padding: 6px;
+      background: rgba(255, 255, 255, 0.01);
+      border-radius: 6px
+    }
+
+    .footer {
+      grid-column: 1/-1;
+      text-align: center;
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 0.85rem
+    }
+
+    @media (max-width:880px) {
+      .wrap {
+        padding: 12px
+      }
+
+      .content {
+        flex-direction: column;
+      }
+
+      .content aside.panel,
+      .content main.panel {
+        flex: none;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Diablo II ROTW — Runewords Chronicle</h1>
+        <div class="subtitle">Track completed runewords and progress</div>
+      </div>
+      <div style="margin-left:auto;text-align:right">
+        <div class="small muted">Progress</div>
+        <div style="width:220px">
+          <div class="progress"><i id="progressBar"></i></div>
+          <div id="progressText" class="small" style="margin-top:6px"></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <aside class="panel">
+      <div class="filters">
+        <div>
+          <label>Search</label>
+          <input id="search" type="search" placeholder="Search runeword name or effect" />
+        </div>
+
+        <div>
+          <label>Item Type</label>
+          <select id="filterItem">
+            <option value="">All</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Number of Runes (sockets)</label>
+          <select id="filterSockets">
+            <option value="">Any</option>
+            <option>2</option>
+            <option>3</option>
+            <option>4</option>
+            <option>5</option>
+            <option>6</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Max allowed rune</label>
+          <select id="filterMaxRank"></select>
+        </div>
+
+        <div>
+          <label>Completion</label>
+          <select id="filterCompletion">
+            <option value="all">All</option>
+            <option value="remaining">Remaining</option>
+            <option value="discovered">Discovered</option>
+          </select>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button id="resetBtn" class="panel" style="flex:1;color:var(--primary)">Reset Filters</button>
+          <button id="clearProgress" class="panel"
+            style="flex:1;color:var(--danger);border-color:rgba(217,83,79,0.15)">Clear Progress</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="panel">
+      <div class="controls-row" style="justify-content:space-between;margin-bottom:10px">
+        <div class="small muted">Showing <span id="shownCount">0</span> of <span id="totalCount">0</span></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="small muted">Sort:</div>
+          <select id="sortBy">
+            <option value="name">Name</option>
+            <option value="sockets">Sockets</option>
+            <option value="level">Level Req</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="runes-list" id="list"></div>
+    </main>
+  </div>
+
+  <script>
+    // Embedded data (copied from runes.json and runewords.json)
+    const RUNES = [{"name":"El","weapon":"+50 To Attack Rating, +1 Light Radius","armor":"+15 Defense, +1 To Light Radius","level":11},{"name":"Eld","weapon":"+75% Damage To Undead, +50 Attack Rating Against Undead","armor":"15% Slower Stamina Drain/7% Increased Chance of Blocking(Shields)","level":11},{"name":"Tir","weapon":"+2 To Mana After Each Kill","armor":"+2 To Mana After Each Kill","level":13},{"name":"Nef","weapon":"Knockback","armor":"+30 Defense Vs. Missile","level":13},{"name":"Eth","weapon":"-25% To Target Defense","armor":"Regenerate Mana 15%","level":15},{"name":"Ith","weapon":"+9 To Maximum Damage","armor":"15% Damage Taken Goes to Mana","level":15},{"name":"Tal","weapon":"+75 Poison Damage Over 5 Seconds","armor":"Poison Resist 30%/Poison Resist 35%(Shields)","level":17},{"name":"Ral","weapon":"Adds 5-30 Fire Damage","armor":"Fire Resist 30%/Fire Resist 35%(Shields)","level":19},{"name":"Ort","weapon":"Adds 1-50 Lightning Damage","armor":"Lightning Resist 30%/Lightning Resist 35%(Shields)","level":21},{"name":"Thul","weapon":"Adds 3-14 Cold Damage - 3 Second Duration","armor":"Cold Resist 30%/Cold Resist 35%(Shields)","level":23},{"name":"Amn","weapon":"7% Life Stolen Per Hit","armor":"Attacker Takes Damage of 14","level":25},{"name":"Sol","weapon":"+9 To Minimum Damage","armor":"Damage Reduced By 7","level":27},{"name":"Shael","weapon":"20% Increased Attack Speed","armor":"20% Faster Hit Recovery/20% Faster Block Rate(Shields)","level":29},{"name":"Dol","weapon":"Hit Causes Monster To Flee 25%","armor":"Replenish Life +7","level":31},{"name":"Hel","weapon":"Requirements -20%","armor":"Requirements -15%","level":0},{"name":"Io","weapon":"+10 To Vitality","armor":"+10 To Vitality","level":35},{"name":"Lum","weapon":"+10 To Energy","armor":"+10 To Energy","level":37},{"name":"Ko","weapon":"+10 To Dexterity","armor":"+10 To Dexterity","level":39},{"name":"Fal","weapon":"+10 To Strength","armor":"+10 To Strength","level":41},{"name":"Lem","weapon":"75% Extra Gold From Monsters","armor":"50% Extra Gold From Monsters","level":43},{"name":"Pul","weapon":"+75% Damage To Demons, +100 Attack Rating Against Demons","armor":"+30% Enhanced Defense","level":45},{"name":"Um","weapon":"25% Chance of Open Wounds","armor":"All Resistances +15(Armor/Helms) +22(Shields)","level":47},{"name":"Mal","weapon":"Prevent Monster Heal","armor":"Magic Damage Reduced By 7","level":49},{"name":"Ist","weapon":"30% Better Chance of Getting Magic Items","armor":"25% Better Chance of Getting Magic Items","level":51},{"name":"Gul","weapon":"20% Bonus To Attack Rating","armor":"5% To Maximum Poison Resist","level":53},{"name":"Vex","weapon":"7% Mana Stolen Per Hit","armor":"5% To Maximum Fire Resist","level":55},{"name":"Ohm","weapon":"+50% Enhanced Damage","armor":"5% To Maximum Cold Resist","level":57},{"name":"Lo","weapon":"20% Deadly Strike","armor":"5% To Maximum Lightning Resist","level":59},{"name":"Sur","weapon":"Hit Blinds Target","armor":"Maximum Mana 5%/+50 To Mana (Shields)","level":61},{"name":"Ber","weapon":"20% Chance of Crushing Blow","armor":"Damage Reduced by 8%","level":63},{"name":"Jah","weapon":"Ignore Target's Defense","armor":"Increase Maximum Life 5%/+50 Life (Shields)","level":65},{"name":"Cham","weapon":"Freeze Target +3","armor":"Cannot Be Frozen","level":67},{"name":"Zod","weapon":"Indestructible","armor":"Indestructible","level":69}];
+
+    const RUNEWORDS = [{"name":"Black","level":35,"runes":["Thul","Io","Nef"],"items":["Clubs","Hammers","Maces"],"ladderOnly":false},{"name":"Doom","level":67,"runes":["Hel","Ohm","Um","Lo","Cham"],"items":["Axes","Polearms","Hammers"],"ladderOnly":false},{"name":"Faith","level":65,"runes":["Ohm","Jah","Lem","Eld"],"items":["Missile Weapons"],"ladderOnly":false},{"name":"Heart of the Oak","level":55,"runes":["Ko","Vex","Pul","Thul"],"items":["Maces","Staves"],"ladderOnly":false},{"name":"Mist","level":67,"runes":["Cham","Shael","Gul","Thul","Ith"],"items":["Missile Weapons"],"ladderOnly":false},{"name":"Coven","level":51,"runes":["Ist","Ral","Io"],"items":["Helms"],"ladderOnly":false},{"name":"Void","level":69,"runes":["Thul","Zod","Ist"],"items":["Daggers"],"ladderOnly":false},{"name":"Eternity","level":63,"runes":["Amn","Ber","Ist","Sol","Sur"],"items":["Melee Weapons"],"ladderOnly":false},{"name":"Vigilance","level":53,"runes":["Dol","Gul"],"items":["Grimoires","Shields","Shrunken Heads","Targes"],"ladderOnly":false},{"name":"Metamorphosis","level":67,"runes":["Io","Cham","Fal"],"items":["Helms"],"ladderOnly":true},{"name":"Wrath","level":63,"runes":["Pul","Lum","Ber","Mal"],"items":["Missile Weapons"],"ladderOnly":false},{"name":"Pattern","level":23,"runes":["Tal","Ort","Thul"],"items":["Katars"],"ladderOnly":false},{"name":"Voice of Reason","level":43,"runes":["Lem","Ko","El","Eld"],"items":["Swords","Maces"],"ladderOnly":false},{"name":"Smoke","level":37,"runes":["Nef","Lum"],"items":["Body Armor"],"ladderOnly":false},{"name":"Stone","level":47,"runes":["Shael","Um","Pul","Lum"],"items":["Body Armor"],"ladderOnly":false},{"name":"Honor","level":27,"runes":["Amn","El","Ith","Tir","Sol"],"items":["Melee Weapons"],"ladderOnly":false},{"name":"Mania","level":39,"runes":["Shael","Ko","Eld"],"items":["Weapons"],"ladderOnly":true},{"name":"Ritual","level":57,"runes":["Amn","Shael","Ohm"],"items":["Daggers"],"ladderOnly":false},{"name":"Rift","level":53,"runes":["Hel","Ko","Lem","Gul"],"items":["Polearms","Scepters"],"ladderOnly":false},{"name":"Harmony","level":39,"runes":["Tir","Ith","Sol","Ko"],"items":["Missile Weapons"],"ladderOnly":false},{"name":"Last Wish","level":65,"runes":["Jah","Mal","Jah","Sur","Jah","Ber"],"items":["Swords","Hammers","Axes"],"ladderOnly":false},{"name":"Insight","level":27,"runes":["Ral","Tir","Tal","Sol"],"items":["Polearms","Staves","Missile Weapons"],"ladderOnly":false},{"name":"Obedience","level":41,"runes":["Hel","Ko","Thul","Eth","Fal"],"items":["Polearms","Spears"],"ladderOnly":false},{"name":"Edge","level":25,"runes":["Tir","Tal","Amn"],"items":["Missile Weapons"],"ladderOnly":false},{"name":"Authority","level":29,"runes":["Hel","Shael","Ral"],"items":["Body Armor"],"ladderOnly":false},{"name":"Dream","level":65,"runes":["Io","Jah","Pul"],"items":["Helms","Shields"],"ladderOnly":false},{"name":"Oath","level":49,"runes":["Shael","Pul","Mal","Lum"],"items":["Swords","Axes","Maces"],"ladderOnly":false},{"name":"Enigma","level":65,"runes":["Jah","Ith","Ber"],"items":["Body Armor"],"ladderOnly":false},{"name":"Crescent Moon Runeword","level":47,"runes":["Shael","Um","Tir"],"items":["Polearms","Axes","Swords"],"ladderOnly":false},{"name":"Splendor","level":37,"runes":["Eth","Lum"],"items":["Shields"],"ladderOnly":false},{"name":"Mosaic","level":53,"runes":["Mal","Gul","Amn"],"items":["Katars"],"ladderOnly":false},{"name":"Leaf","level":19,"runes":["Tir","Ral"],"items":["Staves"],"ladderOnly":false},{"name":"Rhyme","level":29,"runes":["Shael","Eth"],"items":["Shields"],"ladderOnly":false},{"name":"Obsession","level":69,"runes":["Zod","Ist","Lem","Lum","Io","Nef"],"items":["Staves"],"ladderOnly":false},{"name":"Hysteria","level":39,"runes":["Shael","Ko","Eld"],"items":["Body Armor"],"ladderOnly":true},{"name":"Phoenix","level":65,"runes":["Vex","Vex","Lo","Jah"],"items":["Weapons","Shields"],"ladderOnly":false},{"name":"Flickering Flame","level":55,"runes":["Nef","Pul","Vex"],"items":["Helms"],"ladderOnly":false},{"name":"Rain","level":49,"runes":["Ort","Mal","Ith"],"items":["Body Armor"],"ladderOnly":false},{"name":"Bramble","level":61,"runes":["Ral","Ohm","Sur","Eth"],"items":["Body Armor"],"ladderOnly":false},{"name":"Spirit","level":25,"runes":["Tal","Thul","Ort","Amn"],"items":["Swords","Shields"],"ladderOnly":false},{"name":"Steel","level":13,"runes":["Tir","El"],"items":["Swords","Axes","Maces"],"ladderOnly":false},{"name":"Peace","level":29,"runes":["Shael","Thul","Amn"],"items":["Body Armor"],"ladderOnly":false},{"name":"Ground","level":35,"runes":["Shael","Io","Ort"],"items":["Helms"],"ladderOnly":true},{"name":"Dragon","level":61,"runes":["Sur","Lo","Sol"],"items":["Shields","Body Armor"],"ladderOnly":false},{"name":"Lionheart","level":41,"runes":["Hel","Lum","Fal"],"items":["Body Armor"],"ladderOnly":false},{"name":"Bone","level":47,"runes":["Sol","Um","Um"],"items":["Body Armor"],"ladderOnly":false},{"name":"Principle","level":53,"runes":["Ral","Gul","Eld"],"items":["Body Armor"],"ladderOnly":false},{"name":"Cure","level":35,"runes":["Shael","Io","Tal"],"items":["Helms"],"ladderOnly":true},{"name":"Plague","level":67,"runes":["Cham","Shael","Um"],"items":["Swords","Katars","Daggers"],"ladderOnly":false},{"name":"Beast","level":63,"runes":["Ber","Tir","Um","Mal","Lum"],"items":["Axes","Scepters","Hammers"],"ladderOnly":false},{"name":"Hearth","level":35,"runes":["Shael","Io","Thul"],"items":["Helms"],"ladderOnly":true},{"name":"Temper","level":35,"runes":["Shael","Io","Ral"],"items":["Helms"],"ladderOnly":true},{"name":"Bulwark","level":35,"runes":["Shael","Io","Sol"],"items":["Helms"],"ladderOnly":true},{"name":"Hustle","level":39,"runes":["Shael","Ko","Eld"],"items":["Weapons","Armor"],"ladderOnly":true},{"name":"White","level":35,"runes":["Dol","Io"],"items":["Wand"],"ladderOnly":false},{"name":"Holy Thunder","level":21,"runes":["Eth","Ral","Ort","Tal"],"items":["Scepters"],"ladderOnly":false},{"name":"Infinity","level":63,"runes":["Ber","Mal","Ber","Ist"],"items":["Polearms","Spears"],"ladderOnly":false},{"name":"Sanctuary","level":49,"runes":["Ko","Ko","Mal"],"items":["Shields"],"ladderOnly":false},{"name":"Ancients' Pledge","level":21,"runes":["Ral","Ort","Tal"],"items":["Shields"],"ladderOnly":false},{"name":"Hand of Justice","level":67,"runes":["Sur","Cham","Amn","Lo"],"items":["Weapons"],"ladderOnly":false},{"name":"Kingslayer","level":53,"runes":["Mal","Um","Gul","Fal"],"items":["Swords","Axes"],"ladderOnly":false},{"name":"Duress","level":47,"runes":["Shael","Um","Thul"],"items":["Body Armor"],"ladderOnly":false},{"name":"Stealth","level":17,"runes":["Tal","Eth"],"items":["Body Armor"],"ladderOnly":false},{"name":"Venom","level":49,"runes":["Tal","Dol","Mal"],"items":["Weapons"],"ladderOnly":false},{"name":"Lore","level":27,"runes":["Ort","Sol"],"items":["Helms"],"ladderOnly":false},{"name":"Wealth","level":43,"runes":["Lem","Ko","Tir"],"items":["Body Armor"],"ladderOnly":false},{"name":"Malice","level":15,"runes":["Ith","El","Eth"],"items":["Melee Weapons"],"ladderOnly":false},{"name":"Fury","level":65,"runes":["Jah","Gul","Eth"],"items":["Melee Weapons"],"ladderOnly":false},{"name":"Call To Arms","level":57,"runes":["Amn","Ral","Mal","Ist","Ohm"],"items":["Weapons"],"ladderOnly":false},{"name":"Death","level":55,"runes":["Hel","El","Vex","Ort","Gul"],"items":["Swords","Axes"],"ladderOnly":false},{"name":"Chaos","level":57,"runes":["Fal","Ohm","Um"],"items":["Katars"],"ladderOnly":false},{"name":"Breath of the Dying","level":69,"runes":["Vex","Hel","El","Eld","Zod","Eth"],"items":["Weapons"],"ladderOnly":false},{"name":"Grief","level":59,"runes":["Eth","Tir","Lo","Mal","Ral"],"items":["Axes","Swords"],"ladderOnly":false},{"name":"Fortitude","level":59,"runes":["El","Sol","Dol","Lo"],"items":["Weapons","Body Armor"],"ladderOnly":false},{"name":"Ice","level":65,"runes":["Amn","Shael","Jah","Lo"],"items":["Missile Weapons"],"ladderOnly":false},{"name":"Delirium","level":51,"runes":["Lem","Ist","Io"],"items":["Helms"],"ladderOnly":false},{"name":"Gloom","level":47,"runes":["Fal","Um","Pul"],"items":["Body Armor"],"ladderOnly":false},{"name":"Radiance","level":27,"runes":["Nef","Sol","Ith"],"items":["Helms"],"ladderOnly":false},{"name":"Silence","level":55,"runes":["Dol","Eld","Hel","Ist","Tir","Vex"],"items":["Weapons"],"ladderOnly":false},{"name":"Melody","level":39,"runes":["Shael","Ko","Nef"],"items":["Missile Weapons"],"ladderOnly":false},{"name":"Lawbringer","level":43,"runes":["Amn","Lem","Ko"],"items":["Swords","Hammers","Scepters"],"ladderOnly":false},{"name":"Destruction","level":65,"runes":["Vex","Lo","Ber","Jah","Ko"],"items":["Polearms","Swords"],"ladderOnly":false},{"name":"Chains of Honor","level":63,"runes":["Dol","Um","Ber","Ist"],"items":["Body Armor"],"ladderOnly":false},{"name":"Wisdom","level":45,"runes":["Pul","Ith","Eld"],"items":["Helms"],"ladderOnly":false},{"name":"Exile","level":57,"runes":["Vex","Ohm","Ist","Dol"],"items":["Paladin Shields"],"ladderOnly":false},{"name":"Wind","level":61,"runes":["Sur","El"],"items":["Melee Weapons"],"ladderOnly":false},{"name":"Brand","level":65,"runes":["Jah","Lo","Mal","Gul"],"items":["Missile Weapons"],"ladderOnly":false},{"name":"Memory","level":37,"runes":["Lum","Io","Sol","Eth"],"items":["Staves"],"ladderOnly":false},{"name":"Treachery","level":43,"runes":["Shael","Thul","Lem"],"items":["Body Armor"],"ladderOnly":false},{"name":"Strength","level":25,"runes":["Amn","Tir"],"items":["Melee Weapons"],"ladderOnly":false},{"name":"Myth","level":25,"runes":["Hel","Amn","Nef"],"items":["Body Armor"],"ladderOnly":false},{"name":"Pride","level":67,"runes":["Cham","Sur","Io","Lo"],"items":["Polearms","Spears"],"ladderOnly":false},{"name":"Unbending Will","level":41,"runes":["Fal","Io","Ith","Eld","El","Hel"],"items":["Swords"],"ladderOnly":false},{"name":"Famine","level":65,"runes":["Fal","Ohm","Ort","Jah"],"items":["Axes","Hammers"],"ladderOnly":false},{"name":"Nadir","level":13,"runes":["Nef","Tir"],"items":["Helms"],"ladderOnly":false},{"name":"Passion","level":43,"runes":["Dol","Ort","Eld","Lem"],"items":["Weapons"],"ladderOnly":false},{"name":"Enlightenment","level":45,"runes":["Pul","Ral","Sol"],"items":["Body Armor"],"ladderOnly":false},{"name":"Prudence","level":49,"runes":["Mal","Tir"],"items":["Body Armor"],"ladderOnly":false},{"name":"Zephyr","level":21,"runes":["Ort","Eth"],"items":["Missile Weapons"],"ladderOnly":false},{"name":"King's Grace","level":25,"runes":["Amn","Ral","Thul"],"items":["Swords","Scepters"],"ladderOnly":false}]
+
+    // --- App logic ---
+    const STORAGE_KEY = 'rotw_runewords_v1';
+    const runesByName = new Map(RUNES.map((r, i) => [r.name.toUpperCase(), { ...r, rank: i + 1 }]));
+
+    // prepare item types and runes list
+    const allItems = new Set();
+    const allRunes = RUNES.map(r => r.name);
+    RUNEWORDS.forEach(rw => rw.items.forEach(it => allItems.add(it)));
+
+    // UI refs
+    const listEl = document.getElementById('list');
+    const totalCountEl = document.getElementById('totalCount');
+    const shownCountEl = document.getElementById('shownCount');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const filterItem = document.getElementById('filterItem');
+    const filterSockets = document.getElementById('filterSockets');
+    const filterMaxRank = document.getElementById('filterMaxRank');
+    const filterCompletion = document.getElementById('filterCompletion');
+    const searchInput = document.getElementById('search');
+    const sortBy = document.getElementById('sortBy');
+    const resetBtn = document.getElementById('resetBtn');
+    const clearProgress = document.getElementById('clearProgress');
+
+    // populate item types
+    Array.from(allItems).sort().forEach(it => {
+      const opt = document.createElement('option'); opt.value = it; opt.textContent = it; filterItem.appendChild(opt);
+    });
+
+    // populate max rank choices using rune list
+    RUNES.forEach((r, index) => {
+      const opt = document.createElement('option');
+      opt.value = String(index + 1);
+      opt.textContent = r.name;
+      filterMaxRank.appendChild(opt);
+    });
+
+    // load progress
+    let completed = loadProgress();
+
+    function loadProgress() {
+      try { const j = localStorage.getItem(STORAGE_KEY); return j ? JSON.parse(j) : {} } catch (e) { return {} }
+    }
+    function saveProgress() { localStorage.setItem(STORAGE_KEY, JSON.stringify(completed)); }
+
+    function updateProgressUi() {
+      const total = RUNEWORDS.length;
+      const done = RUNEWORDS.filter(rw => completed[rw.name]).length;
+      totalCountEl.textContent = total;
+      shownCountEl.textContent = listEl.children.length;
+      const pct = Math.round((done / total) * 100);
+      progressBar.style.width = pct + '%';
+      progressText.textContent = `${done} completed — ${pct}%`;
+    }
+
+    function getMaxAllowedRune() {
+      const idx = Number(filterMaxRank.value) - 1;
+      return RUNES[idx]?.name || '';
+    }
+
+    function matchesFilters(rw) {
+      const search = searchInput.value.trim().toLowerCase();
+      if (search) {
+        const hay = (rw.name + ' ' + (rw.effects || []).join(' ')).toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      const it = filterItem.value; if (it && !rw.items.some(x => x === it)) return false;
+      const s = filterSockets.value; if (s && Number(s) !== rw.runes.length) return false;
+      const comp = filterCompletion.value;
+      if (comp === 'remaining' && completed[rw.name]) return false;
+      if (comp === 'discovered' && !completed[rw.name]) return false;
+      // max rank: get max rank among the runes in this runeword
+      const maxRank = Number(filterMaxRank.value) || RUNES.length;
+      const rwanks = rw.runes.map(rn => runesByName.get(rn.toUpperCase())?.rank || 999);
+      if (Math.max(...rwanks) > maxRank) return false;
+      return true;
+    }
+
+    function render() {
+      listEl.innerHTML = '';
+      const arr = Array.from(RUNEWORDS);
+      // sorting
+      const sb = sortBy.value;
+      if (sb === 'name') arr.sort((a, b) => a.name.localeCompare(b.name));
+      if (sb === 'sockets') arr.sort((a, b) => a.runes.length - b.runes.length || a.name.localeCompare(b.name));
+      if (sb === 'level') arr.sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
+
+      let shown = 0;
+      for (const rw of arr) {
+        if (!matchesFilters(rw)) continue;
+        shown++;
+        const el = document.createElement('div'); el.className = 'runeword';
+        const left = document.createElement('div'); left.className = 'rw-left';
+        const chk = document.createElement('input'); chk.type = 'checkbox'; chk.className = 'complete'; chk.checked = !!completed[rw.name]; chk.title = 'Mark completed';
+        chk.addEventListener('change', () => { completed[rw.name] = chk.checked; saveProgress(); updateProgressUi(); render(); });
+        left.appendChild(chk);
+        const main = document.createElement('div'); main.className = 'rw-main';
+        const top = document.createElement('div'); top.style.display = 'flex'; top.style.alignItems = 'center';
+        const title = document.createElement('div'); title.className = 'rw-name'; title.textContent = rw.name;
+        top.appendChild(title);
+        const meta = document.createElement('div'); meta.className = 'rw-meta';
+        meta.innerHTML = `<span class="badge">Lvl ${rw.level}</span><span class="badge">${rw.items.join(', ')}</span>${rw.ladderOnly ? '<span class="badge" title="Ladder-only" style="margin-left:6px;color:var(--accent-2)">Ladder</span>' : ''}`;
+        const runesRow = document.createElement('div'); runesRow.className = 'runes-inline';
+        const runesCount = document.createElement('div'); runesCount.className = 'badge'; runesCount.textContent = `${rw.runes.length} Runes`;
+        runesRow.appendChild(runesCount);
+        rw.runes.forEach(rn => { const pill = document.createElement('div'); pill.className = 'rune-pill'; pill.textContent = rn; runesRow.appendChild(pill) });
+        main.appendChild(top); main.appendChild(meta); main.appendChild(runesRow);
+        el.appendChild(left); el.appendChild(main);
+        listEl.appendChild(el);
+      }
+      updateProgressUi();
+      document.getElementById('shownCount').textContent = shown;
+    }
+
+    // events
+    ['change', 'input'].forEach(ev => {
+      filterItem.addEventListener(ev, render);
+      filterSockets.addEventListener(ev, render);
+      filterMaxRank.addEventListener(ev, () => { render() });
+      filterCompletion.addEventListener(ev, render);
+      searchInput.addEventListener('input', render);
+      sortBy.addEventListener('change', render);
+      resetBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        filterItem.value = '';
+        filterSockets.value = '';
+        filterMaxRank.value = String(RUNES.length);
+        filterCompletion.value = 'all';
+        render();
+      });
+      clearProgress.addEventListener('click', () => { if (confirm('Clear all progress?')) { completed = {}; saveProgress(); render(); } });
+
+      // init
+      filterMaxRank.value = String(RUNES.length);
+      totalCountEl.textContent = RUNEWORDS.length;
+      render();
+    });
+  </script>
+</body>
+
+</html>
