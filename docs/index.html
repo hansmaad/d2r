@@ -184,7 +184,7 @@
       gap: 6px
     }
 
-    .rune-pill {
+    .rune-pill, .rw-pill {
       background: #121316;
       padding: 4px 7px;
       border-radius: 6px;
@@ -192,6 +192,10 @@
       font-weight: 600;
       color: var(--accent);
       font-size: 0.82rem;
+    }
+
+    .rw-pill {
+      color: var(--muted);
     }
 
     .controls-row {
@@ -334,7 +338,18 @@
 
     <main class="panel">
       <div class="controls-row" style="justify-content:space-between;margin-bottom:10px">
-        <div class="small muted">Showing <span id="shownCount">0</span> of <span id="totalCount">0</span></div>
+        <div style="display:flex;gap:8px;align-items:center; white-space:nowrap">
+          <div class="small muted" style="margin-right:2em">
+            Showing <span id="shownCount">0</span> of <span id="totalCount">0</span>
+          </div>
+          <div class="small muted">View:</div>
+          <select id="viewMode">
+            <option value="runewords">Runewords</option>
+            <option value="runes">Runes</option>
+          </select>
+        </div>
+
+
         <div style="display:flex;gap:8px;align-items:center">
           <div class="small muted">Sort:</div>
           <select id="sortBy">
@@ -376,6 +391,7 @@
     const filterCompletion = document.getElementById('filterCompletion');
     const searchInput = document.getElementById('search');
     const sortBy = document.getElementById('sortBy');
+    const viewMode = document.getElementById('viewMode');
     const resetBtn = document.getElementById('resetBtn');
     const clearProgress = document.getElementById('clearProgress');
 
@@ -401,11 +417,8 @@
     function saveProgress() { localStorage.setItem(STORAGE_KEY, JSON.stringify(completed)); }
 
     function updateProgressUi() {
-      const total = RUNEWORDS.length;
       const done = RUNEWORDS.filter(rw => completed[rw.name]).length;
-      totalCountEl.textContent = total;
-      shownCountEl.textContent = listEl.children.length;
-      const pct = Math.round((done / total) * 100);
+      const pct = Math.round((done / RUNEWORDS.length) * 100);
       progressBar.style.width = pct + '%';
       progressText.textContent = `${done} completed — ${pct}%`;
     }
@@ -433,7 +446,7 @@
       return true;
     }
 
-    function render() {
+    function renderRunewords() {
       listEl.innerHTML = '';
       const arr = Array.from(RUNEWORDS);
       // sorting
@@ -469,6 +482,72 @@
       document.getElementById('shownCount').textContent = shown;
     }
 
+    function renderRunes() {
+      listEl.innerHTML = '';
+      // get filtered runewords
+      const arr = Array.from(RUNEWORDS).filter(matchesFilters);
+      // compute counts and list of runewords per rune
+      const map = new Map(); // name -> {count, runewords:Set}
+      for (const rw of arr) {
+        for (const rn of rw.runes) {
+          const name = rn;
+          const ent = map.get(name) || { count: 0, runewords: new Set() };
+          ent.count += 1;
+          ent.runewords.add(rw.name);
+          map.set(name, ent);
+        }
+      }
+      // order runes by their index in RUNES (rank)
+      const runeEntries = Array.from(map.entries()).sort((a, b) => (runesByName.get(a[0].toUpperCase())?.rank || 999) - (runesByName.get(b[0].toUpperCase())?.rank || 999));
+
+      for (const [rname, info] of runeEntries) {
+        const el = document.createElement('div');
+        el.className = 'runeword';
+        const left = document.createElement('div');
+        left.style.display = 'flex';
+        left.style.alignItems = 'center';
+        const countSpan = document.createElement('span');
+        countSpan.textContent = info.count + ' x ';
+        countSpan.style.fontSize = '0.95rem';
+        countSpan.style.marginRight = '0.3em';
+        countSpan.style.display = 'block';
+        countSpan.style.width = '4ch';
+        countSpan.style.textAlign = 'end';
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = rname;
+        nameSpan.className = 'rune-pill';
+        nameSpan.style.fontWeight = '700';
+        nameSpan.style.fontSize = '0.95rem';
+
+        left.appendChild(countSpan);
+        left.appendChild(nameSpan);
+
+        const main = document.createElement('div');
+        main.className = 'rw-main';
+        const top = document.createElement('div'); top.style.display = 'flex'; top.style.alignItems = 'center';
+        const title = document.createElement('div'); title.className = 'rw-name'; title.textContent = '';
+        top.appendChild(title);
+        const meta = document.createElement('div'); meta.className = 'rw-meta';
+        meta.innerHTML = `<span class="badge" style="color: var(--accent-2)">Needed by ${info.runewords.size} RW</span>`;
+        const runesRow = document.createElement('div'); runesRow.className = 'runes-inline';
+        // list runewords as pills
+        Array.from(info.runewords).sort().forEach(rwname => { const pill = document.createElement('div'); pill.className = 'rw-pill'; pill.textContent = rwname; runesRow.appendChild(pill) });
+        main.appendChild(top); main.appendChild(meta); main.appendChild(runesRow);
+        el.appendChild(left); el.appendChild(main);
+        listEl.appendChild(el);
+      }
+
+      document.getElementById('shownCount').textContent = runeEntries.length;
+      // total should reflect total runes (not runewords) in this view
+      totalCountEl.textContent = RUNES.length;
+      updateProgressUi();
+    }
+
+    function render() {
+      if (viewMode && viewMode.value === 'runes') renderRunes();
+      else renderRunewords();
+    }
+
     // events
     ['change', 'input'].forEach(ev => {
       filterItem.addEventListener(ev, render);
@@ -477,6 +556,7 @@
       filterCompletion.addEventListener(ev, render);
       searchInput.addEventListener('input', render);
       sortBy.addEventListener('change', render);
+      if (viewMode) viewMode.addEventListener('change', render);
       resetBtn.addEventListener('click', () => {
         searchInput.value = '';
         filterItem.value = '';
